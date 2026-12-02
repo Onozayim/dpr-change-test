@@ -40,8 +40,8 @@ jobs:
 
       - name: Calcular ventana de cambio (UTC)
         run: |
-          echo "CHG_START=$(date -u -d '+10 minutes' '+%Y-%m-%d %H:%M:%S')" >> "$GITHUB_ENV"
-          echo "CHG_END=$(date -u -d '+2 hours 10 minutes' '+%Y-%m-%d %H:%M:%S')" >> "$GITHUB_ENV"
+          echo "CHG_START=$(date -u -d '2027-01-02 15:00:00' '+%Y-%m-%d %H:%M:%S')" >> "$GITHUB_ENV"
+          echo "CHG_END=$(date -u -d '2027-01-02 17:00:00' '+%Y-%m-%d %H:%M:%S')" >> "$GITHUB_ENV"
           
       - name: ServiceNow DevOps Change
         uses: ServiceNow/servicenow-devops-change@v7.1.0
