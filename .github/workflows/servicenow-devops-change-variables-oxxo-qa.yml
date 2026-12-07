@@ -1,0 +1,67 @@
+# El "name" debe coincidir con el nombre del archivo (sin .yml)
+name: servicenow-devops-change-variables-oxxo-qa
+
+on:
+  workflow_dispatch:   # Se ejecuta manualmente desde la pestaña Actions
+    inputs:
+      software_model:
+        description: 'sys_id de la versión del producto en ServiceNow (vacío = usar la variable DPR_VERSION_SYS_ID)'
+        required: false
+        default: ''
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Simular build
+        run: echo "Build de prueba OK"
+
+  change:
+    name: ServiceNowChange          # Debe ser igual a job-name de abajo
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      # Prioridad: input manual del run > variable de repositorio/environment
+      DPR_VERSION: ${{ inputs.software_model || vars.DPR_VERSION_SYS_ID }}
+    steps:
+      - name: Validar versión de DPR
+        run: |
+          if [ -z "$DPR_VERSION" ]; then
+            echo "::error::No hay versión de DPR. Define la variable DPR_VERSION_SYS_ID o captura software_model al ejecutar."
+            exit 1
+          fi
+          if ! echo "$DPR_VERSION" | grep -Eq '^[0-9a-fA-F]{32}$'; then
+            echo "::error::'$DPR_VERSION' no es un sys_id válido (32 caracteres hexadecimales)."
+            exit 1
+          fi
+          echo "Versión de DPR para el cambio: $DPR_VERSION"
+
+      - name: Calcular ventana de cambio (UTC)
+        run: |
+          echo "CHG_START=$(date -u -d '2027-01-02 15:00:00' '+%Y-%m-%d %H:%M:%S')" >> "$GITHUB_ENV"
+          echo "CHG_END=$(date -u -d '2027-01-02 17:00:00' '+%Y-%m-%d %H:%M:%S')" >> "$GITHUB_ENV"
+          
+      - name: ServiceNow DevOps Change
+        uses: ServiceNow/servicenow-devops-change@v7.1.0
+        with:
+          devops-integration-token: ${{ secrets.SN_DEVOPS_INTEGRATION_TOKEN_OXXO_DEV }}
+          instance-url: ${{ secrets.SN_INSTANCE_URL_OXXO_DEV }}
+          tool-id: ${{ secrets.SN_ORCHESTRATION_TOOL_ID_OXXO_DEV }}
+          context-github: ${{ toJSON(github) }}
+          job-name: 'ServiceNowChange'
+          change-request: '{"attributes":{"short_description":"PoC DPR - cambio desde GitHub","description":"Prueba de asociación CR a release DPR","implementation_plan":"N/A","backout_plan":"N/A","test_plan":"N/A","category":"DevOps","u_subcategory2":"DevSecOps2Dev","software_model":"${{ env.DPR_VERSION }}","assignment_group":"${{ vars.SN_ASSIGNMENT_GROUP }}","assigned_to":"${{ vars.SN_ASSIGNED_TO }}","start_date":"${{ env.CHG_START }}","end_date":"${{ env.CHG_END }}"}}'
+          interval: '100'
+          timeout: '3600'
+          changeCreationTimeOut: '3600'
+          abortOnChangeCreationFailure: true
+          abortOnChangeStepTimeout: true
+
+  deploy:
+    name: Deploy
+    needs: change
+    runs-on: ubuntu-latest
+    steps:
+      - name: Simular deploy
+        run: echo "Deploy de prueba OK"
