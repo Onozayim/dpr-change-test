@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # Prioridad: input manual del run > variable de repositorio/environment
-      DPR_VERSION: ${{ inputs.software_model || vars.DPR_VERSION_SYS_ID }}
+      DPR_VERSION: ${{ inputs.software_model || vars.DPR_VERSION_SYS_ID_QA }}
     steps:
       - name: Validar versión de DPR
         run: |
