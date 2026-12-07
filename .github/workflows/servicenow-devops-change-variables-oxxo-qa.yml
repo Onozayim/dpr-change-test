@@ -5,7 +5,7 @@ on:
   workflow_dispatch:   # Se ejecuta manualmente desde la pestaña Actions
     inputs:
       software_model:
-        description: 'sys_id de la versión del producto en ServiceNow (vacío = usar la variable DPR_VERSION_SYS_ID)'
+        description: 'sys_id de la versión del producto en ServiceNow (vacío = usar la variable DPR_VERSION_SYS_ID_QA)'
         required: false
         default: ''
 
@@ -51,7 +51,7 @@ jobs:
           tool-id: ${{ secrets.SN_ORCHESTRATION_TOOL_ID_OXXO_QA }}
           context-github: ${{ toJSON(github) }}
           job-name: 'ServiceNowChange'
-          change-request: '{"attributes":{"short_description":"PoC DPR - cambio desde GitHub","description":"Prueba de asociación CR a release DPR","implementation_plan":"N/A","backout_plan":"N/A","test_plan":"N/A","category":"DevOps","u_subcategory2":"DevSecOps2Dev","software_model":"${{ env.DPR_VERSION_QA }}","assignment_group":"${{ vars.SN_ASSIGNMENT_GROUP }}","assigned_to":"${{ vars.SN_ASSIGNED_TO }}","start_date":"${{ env.CHG_START }}","end_date":"${{ env.CHG_END }}"}}'
+          change-request: '{"attributes":{"short_description":"PoC DPR - cambio desde GitHub","description":"Prueba de asociación CR a release DPR","implementation_plan":"N/A","backout_plan":"N/A","test_plan":"N/A","category":"DevOps","u_subcategory2":"DevSecOps2Dev","software_model":"${{ env.DPR_VERSION_SYS_ID_QA }}","assignment_group":"${{ vars.SN_ASSIGNMENT_GROUP }}","assigned_to":"${{ vars.SN_ASSIGNED_TO }}","start_date":"${{ env.CHG_START }}","end_date":"${{ env.CHG_END }}"}}'
           interval: '100'
           timeout: '3600'
           changeCreationTimeOut: '3600'
