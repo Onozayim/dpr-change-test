@@ -46,12 +46,12 @@ jobs:
       - name: ServiceNow DevOps Change
         uses: ServiceNow/servicenow-devops-change@v7.1.0
         with:
-          devops-integration-token: ${{ secrets.SN_DEVOPS_INTEGRATION_TOKEN_OXXO_DEV }}
-          instance-url: ${{ secrets.SN_INSTANCE_URL_OXXO_DEV }}
-          tool-id: ${{ secrets.SN_ORCHESTRATION_TOOL_ID_OXXO_DEV }}
+          devops-integration-token: ${{ secrets.SN_DEVOPS_INTEGRATION_TOKEN_OXXO_QA }}
+          instance-url: ${{ secrets.SN_INSTANCE_URL_OXXO_QA }}
+          tool-id: ${{ secrets.SN_ORCHESTRATION_TOOL_ID_OXXO_QA }}
           context-github: ${{ toJSON(github) }}
           job-name: 'ServiceNowChange'
-          change-request: '{"attributes":{"short_description":"PoC DPR - cambio desde GitHub","description":"Prueba de asociación CR a release DPR","implementation_plan":"N/A","backout_plan":"N/A","test_plan":"N/A","category":"DevOps","u_subcategory2":"DevSecOps2Dev","software_model":"${{ env.DPR_VERSION }}","assignment_group":"${{ vars.SN_ASSIGNMENT_GROUP }}","assigned_to":"${{ vars.SN_ASSIGNED_TO }}","start_date":"${{ env.CHG_START }}","end_date":"${{ env.CHG_END }}"}}'
+          change-request: '{"attributes":{"short_description":"PoC DPR - cambio desde GitHub","description":"Prueba de asociación CR a release DPR","implementation_plan":"N/A","backout_plan":"N/A","test_plan":"N/A","category":"DevOps","u_subcategory2":"DevSecOps2Dev","software_model":"${{ env.DPR_VERSION_QA }}","assignment_group":"${{ vars.SN_ASSIGNMENT_GROUP }}","assigned_to":"${{ vars.SN_ASSIGNED_TO }}","start_date":"${{ env.CHG_START }}","end_date":"${{ env.CHG_END }}"}}'
           interval: '100'
           timeout: '3600'
           changeCreationTimeOut: '3600'
